@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#031b3b">
+<title>ATLANTIS 3.0</title>
+<style>
+*{box-sizing:border-box}
+:root{--gold:#ffd978;--cyan:#62f5ed;--blue:#062d58;--panel:#08294bdc}
+body{margin:0;color:#eaffff;font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse at 50% 0%,#12658a 0%,#07345d 35%,#03152f 100%);min-height:100vh;overflow-x:hidden}
+button{font:inherit;cursor:pointer;color:inherit;border:0}
+#ocean{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.bubble{position:absolute;bottom:-50px;border:1px solid #9afaff88;border-radius:50%;background:#75edff20;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-115vh) translateX(35px);opacity:0}}
+.fish{position:absolute;font-size:28px;animation:swim 17s linear infinite;opacity:.65}
+@keyframes swim{from{transform:translateX(-100px)}to{transform:translateX(110vw)}}
+.wrap{position:relative;z-index:1;max-width:520px;margin:auto;padding:15px 13px 100px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{font-size:27px;font-weight:1000;letter-spacing:3px;color:var(--gold);text-shadow:0 3px 15px #00eaff}
+.logo small{display:block;font-size:9px;letter-spacing:5px;color:#a6faff;text-align:center}
+.balance{background:#031c38c9;border:1px solid #ffdc7c88;border-radius:22px;padding:9px 13px;color:var(--gold);font-weight:900;white-space:nowrap}
+.hero{margin:17px 0;padding:16px;border:1px solid #72eaff55;border-radius:25px;background:linear-gradient(135deg,#0d6282dd,#08254be8);box-shadow:0 12px 35px #00132d88;display:flex;align-items:center;gap:10px;overflow:hidden}
+.hero svg{width:112px;flex-shrink:0;filter:drop-shadow(0 5px 12px #00d9ff55)}
+.hero h1{font-size:20px;margin:0;color:var(--gold)}
+.hero p{font-size:12px;line-height:1.5;margin:6px 0;color:#d4faff}
+.section-title{font-size:19px;color:var(--gold);margin:18px 4px 10px;font-weight:900}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.tab{padding:11px 5px;border-radius:14px;background:#0b3961;border:1px solid #67eaff44;font-weight:800;font-size:13px}
+.tab.active{background:linear-gradient(135deg,#087d9a,#1454a0);border-color:#9cffff;box-shadow:0 0 16px #2ceaff55}
+.panel{display:none;background:var(--panel);border:1px solid #65eaff55;border-radius:23px;padding:16px;box-shadow:0 12px 30px #00132d77;animation:appear .35s ease}
+.panel.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.character{display:flex;align-items:center;gap:12px;margin:5px 0 14px}
+.character svg{width:90px;height:110px;flex-shrink:0;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 5px 12px #00dfff55)}
+@keyframes float{50%{transform:translateY(-7px) rotate(2deg)}}
+.speech{background:#0b5270;border:1px solid #75faff66;border-radius:16px;padding:12px;font-size:13px;flex:1}
+.action{width:100%;padding:14px;border-radius:15px;background:linear-gradient(135deg,#ffd978,#e99c35);color:#392000;font-weight:1000;box-shadow:0 5px 0 #9c5a19;margin-top:12px}
+.action:disabled{opacity:.5;filter:grayscale(1)}
+.secondary{background:linear-gradient(135deg,#21d9d4,#087ca8);color:#002d43}
+.muted{color:#a7dce9;font-size:12px;text-align:center}
+.slot-frame{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:13px;background:linear-gradient(135deg,#f6c65c,#87521e);border-radius:20px;border:4px solid #ffe7a0;box-shadow:inset 0 0 18px #3a1c00}
+.reel{height:94px;overflow:hidden;background:linear-gradient(#e9ffff,#b2e9f2);border-radius:10px;position:relative;box-shadow:inset 0 0 12px #16445d}
+.reel-strip{position:absolute;top:0;left:0;width:100%;transform:translateY(0)}
+.symbol{height:94px;display:grid;place-items:center;font-size:48px;text-shadow:0 3px 4px #31566a55}
+.slot-result{min-height:25px;text-align:center;color:var(--gold);font-weight:900;margin-top:12px}
+.mine-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:14px 0}
+.mine-cell{aspect-ratio:1;border-radius:12px;background:linear-gradient(145deg,#1685a0,#073b68);border:1px solid #82faff77;font-size:25px;box-shadow:inset 0 -4px 0 #002d52}
+.mine-cell.open{background:#b4eff0;color:#063b53;animation:pop .25s}
+.mine-cell.boom{background:#a93440;animation:shake .3s}
+@keyframes pop{50%{transform:scale(1.13)}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.wheel{width:min(270px,75vw);aspect-ratio:1;margin:18px auto;border-radius:50%;border:9px solid #f7d27b;background:conic-gradient(#12a8ae 0 45deg,#f2bd52 45deg 90deg,#174e91 90deg 135deg,#13a6a4 135deg 180deg,#f2bd52 180deg 225deg,#174e91 225deg 270deg,#13a6a4 270deg 315deg,#f2bd52 315deg);display:grid;place-items:center;box-shadow:0 0 28px #25e9ff88;position:relative}
+.wheel:after{content:"🔱";font-size:45px;background:#06325b;border:5px solid #ffdf91;border-radius:50%;width:70px;height:70px;display:grid;place-items:center}
+.wheel.spinning{animation:spin 3.5s cubic-bezier(.12,.75,.2,1) forwards}
+@keyframes spin{to{transform:rotate(1800deg)}}
+.treasure{font-size:85px;text-align:center;filter:drop-shadow(0 8px 15px #ffd45b66);animation:float 2.5s infinite}
+.quest{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;margin:9px 0;border-radius:14px;background:#0c4163;border:1px solid #69eaff44;font-size:13px}
+.quest button{background:#ffd978;color:#402500;border-radius:10px;padding:8px 12px;font-weight:900}
+.quest button:disabled{opacity:.4}
+.stat{display:flex;justify-content:space-between;padding:13px;border-bottom:1px solid #ffffff20}
+footer{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#03182cf2;border-top:1px solid #59eaff66;display:flex;justify-content:center;gap:10px;padding:10px}
+footer button{background:#0d4164;border-radius:13px;padding:10px 18px;font-size:12px;font-weight:800}
+footer button.active{background:#0ba0a9;color:white}
+.toast{position:fixed;z-index:10;top:15px;left:50%;transform:translateX(-50%);background:#ffd978;color:#352000;padding:12px 20px;border-radius:15px;font-weight:900;display:none;box-shadow:0 5px 20px #0008;max-width:90%;text-align:center}
+.spark{position:fixed;pointer-events:none;z-index:8;font-size:20px;animation:spark .8s forwards}
+@keyframes spark{to{transform:translate(var(--x),-100px) rotate(160deg);opacity:0}}
+</style>
+</head>
+<body>
+<div id="ocean"></div><div class="toast" id="toast"></div>
+<div class="wrap">
+<header><div class="logo">ATLANTIS<small>LOST KINGDOM</small></div><div class="balance">💎 <span id="balance">10000</span></div></header>
+<div class="hero">
+<svg viewBox="0 0 120 140" aria-label="Русалка Ари">
+<path d="M25 52Q5 10 54 8Q104 8 88 60L76 93 37 92Z" fill="#ff765f"/>
+<path d="M34 52Q20 85 45 100L30 132Q58 146 84 126L69 100Q99 75 82 44Z" fill="#19c9c4"/>
+<path d="M43 69Q60 57 77 69L83 97Q61 111 36 96Z" fill="#ffd0ad"/>
+<path d="M43 57Q45 33 65 34Q87 37 82 61Q65 47 43 57" fill="#f35f68"/>
+<circle cx="51" cy="72" r="3" fill="#193c56"/><circle cx="70" cy="72" r="3" fill="#193c56"/>
+<path d="M55 84Q62 90 69 83" fill="none" stroke="#d45b63" stroke-width="2"/>
+<path d="M40 98Q20 110 12 128Q34 126 50 112M69 100Q94 109 106 129Q80 127 61 113" fill="#17b8bb" stroke="#8effed" stroke-width="3"/>
+<path d="M42 60Q55 52 77 60" fill="none" stroke="#ffe59a" stroke-width="5"/>
+</svg>
+<div><h1>Добро пожаловать домой!</h1><p>Я Ари, хранительница Атлантиды. Здесь тебя ждут магия, сокровища и приключения!</p></div>
+</div>
+<div class="tabs">
+<button class="tab active" data-tab="slots">🎰 Slots</button>
+<button class="tab" data-tab="mines">💎 Mines</button>
+<button class="tab" data-tab="wheel">🎡 Wheel</button>
+<button class="tab" data-tab="treasure">🎁 Treasures</button>
+<button class="tab" data-tab="quests">📜 Quests</button>
+<button class="tab" data-tab="profile">👑 Profile</button>
+</div>
+
+<section class="panel active" id="slots">
+<div class="character">
+<svg viewBox="0 0 100 120">
+<path d="M18 45Q8 5 53 8Q93 10 82 54L74 88H26Z" fill="#a45ad6"/>
+<path d="M28 52Q50 29 74 52L80 96Q50 115 20 96Z" fill="#f2bc86"/>
+<circle cx="40" cy="62" r="4" fill="#222"/><circle cx="62" cy="62" r="4" fill="#222"/>
+<path d="M42 78Q51 88 63 77" stroke="#8e3945" fill="none" stroke-width="3"/>
+<path d="M28 49Q49 22 76 48" stroke="#ffda77" fill="none" stroke-width="7"/>
+<path d="M20 95Q50 105 80 95L70 117H30Z" fill="#7a43c2"/>
+</svg>
+<div class="speech">«Крутим магические барабаны! Пусть удача будет на твоей стороне!»</div>
+</div>
+<div class="section-title">✨ Pearl Slots</div>
+<div class="slot-frame">
+<div class="reel"><div class="reel-strip" id="reel0"></div></div>
+<div class="reel"><div class="reel-strip" id="reel1"></div></div>
+<div class="reel"><div class="reel-strip" id="reel2"></div></div>
+</div>
+<div class="slot-result" id="slotResult">Три одинаковых символа — большой приз!</div>
+<p class="muted">Стоимость вращения: 100 💎 · 3 совпадения: 500 · 2 совпадения: 150</p>
+<button class="action" id="spinBtn" onclick="spinSlots()">🎰 КРУТИТЬ — 100 💎</button>
+</section>
+
+<section class="panel" id="mines">
+<div class="character">
+<svg viewBox="0 0 100 120">
+<path d="M50 24Q82 16 84 55Q94 90 70 91Q60 110 45 91Q14 108 15 71Q5 39 30 30Z" fill="#a96be4"/>
+<circle cx="38" cy="51" r="6" fill="white"/><circle cx="63" cy="51" r="6" fill="white"/>
+<circle cx="39" cy="52" r="3" fill="#172c56"/><circle cx="64" cy="52" r="3" fill="#172c56"/>
+<path d="M42 68Q52 78 63 67" stroke="#4d205e" fill="none" stroke-width="4"/>
+<path d="M20 78Q4 98 21 107M37 89Q26 113 41 117M68 89Q82 113 93 99" stroke="#b57cf0" fill="none" stroke-width="9" stroke-linecap="round"/>
+<path d="M43 25L50 9 57 25" fill="#ffd36e" stroke="#ffebae" stroke-width="3"/>
+</svg>
+<div class="speech" id="mineTalk">«Выбирай кристаллы! Только осторожно — в глубине есть ловушки!»</div>
+</div>
+<div class="section-title">💎 Crystal Mines</div>
+<div class="muted">Найди кристаллы и забери их до ловушки.</div>
+<div class="mine-grid" id="mineGrid"></div>
+<div class="muted" id="mineInfo">Найдено: 0 · Награда за кристалл: 25 💎</div>
+<button class="action" id="mineStart" onclick="startMines()">НАЧАТЬ — 100 💎</button>
+<button class="action secondary" id="mineCollect" onclick="collectMines()" disabled>ЗАБРАТЬ КРИСТАЛЛЫ</button>
+</section>
+
+<section class="panel" id="wheel">
+<div class="character">
+<svg viewBox="0 0 100 120">
+<path d="M20 45Q12 10 51 9Q89 12 82 47L76 80H24Z" fill="#1769b1"/>
+<path d="M26 50Q50 34 75 50L78 91Q50 111 22 91Z" fill="#d79b6b"/>
+<path d="M28 55Q49 43 72 55" stroke="#b7eaff" stroke-width="9" fill="none"/>
+<circle cx="40" cy="64" r="4"/><circle cx="62" cy="64" r="4"/>
+<path d="M43 77Q51 84 61 77" fill="none" stroke="#6b2730" stroke-width="3"/>
+<path d="M77 20L86 2 94 24 88 42" stroke="#ffdf81" stroke-width="5" fill="none"/>
+<path d="M86 2L97 12 82 17" fill="#ffe59b"/>
+</svg>
+<div class="speech">«Я — Посейдон! Одно вращение в день. Испытай свою удачу!»</div>
+</div>
+<div class="section-title">🎡 Wheel of Poseidon</div>
+<div style="position:relative"><div style="text-align:center;color:#ffdc81;font-size:23px">▼</div><div class="wheel" id="wheelDisk"></div></div>
+<p class="muted">Призы: 50 · 100 · 200 · 500 · 1000 💎</p>
+<button class="action" id="wheelBtn" onclick="spinWheel()">ВРАЩАТЬ КОЛЕСО</button>
+<p class="muted" id="wheelInfo"></p>
+</section>
+
+<section class="panel" id="treasure">
+<div class="character">
+<svg viewBox="0 0 100 120">
+<path d="M18 67Q4 46 21 32Q39 13 67 31Q92 46 78 69Z" fill="#e69d42"/>
+<path d="M24 50Q50 29 76 50L77 76H23Z" fill="#9a541d" stroke="#ffd978" stroke-width="5"/>
+<circle cx="42" cy="55" r="4"/><circle cx="60" cy="55" r="4"/>
+<path d="M44 65Q51 71 59 65" stroke="#4c2413" fill="none" stroke-width="3"/>
+<path d="M30 78Q50 90 70 78" stroke="#ffdb83" stroke-width="7"/>
+</svg>
+<div class="speech">«Кра-а! Я охраняю древние сундуки. Может, тебе повезёт!»</div>
+</div>
+<div class="section-title">🎁 Lost Treasures</div>
+<div class="treasure" id="treasureChest">🧰</div>
+<div class="muted" id="treasureResult">Внутри может быть сокровище...</div>
+<button class="action" onclick="openTreasure()" id="treasureBtn">ОТКРЫТЬ СУНДУК — 50 💎</button>
+</section>
+
+<section class="panel" id="quests">
+<div class="section-title">📜 Задания Атлантиды</div>
+<div class="character"><div style="font-size:58px">🧜‍♀️</div><div class="speech">«Выполняй задания и забирай награды!»</div></div>
+<div id="questList"></div>
+</section>
+
+<section class="panel" id="profile">
+<div class="section-title">👑 Профиль искателя</div>
+<div class="stat"><span>💎 Баланс</span><b id="profileBalance">10000</b></div>
+<div class="stat"><span>💎 Найдено кристаллов</span><b id="profileFound">0</b></div>
+<div class="stat"><span>🎰 Вращений слотов</span><b id="profileSpins">0</b></div>
+<div class="stat"><span>🎁 Открыто сундуков</span><b id="profileChests">0</b></div>
+<div class="stat"><span>🏆 Уровень</span><b id="profileLevel">1</b></div>
+<p class="muted">Твой прогресс сохраняется в браузере этого устройства.</p>
+<button class="action secondary" onclick="dailyBonus()">🎁 ПОЛУЧИТЬ ЕЖЕДНЕВНЫЙ БОНУС +500</button>
+</section>
+</div>
+<footer>
+<button class="active" onclick="nav('slots',this)">🎮 Games</button>
+<button onclick="nav('quests',this)">📜 Quests</button>
+<button onclick="nav('profile',this)">👑 Profile</button>
+</footer>
+
+<script>
+const KEY='atlantis_lost_kingdom';
+const today=()=>new Date().toLocaleDateString('en-CA');
+const defaults={balance:10000,daily:'',wheel:'',found:0,quests:[],spins:0,chests:0,level:1};
+let data;
+try{data={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){data={...defaults};}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));updateUI();}
+function updateUI(){
+document.getElementById('balance').textContent=data.balance.toLocaleString('ru-RU');
+document.getElementById('profileBalance').textContent=data.balance.toLocaleString('ru-RU');
+document.getElementById('profileFound').textContent=data.found;
+document.getElementById('profileSpins').textContent=data.spins;
+document.getElementById('profileChests').textContent=data.chests;
+data.level=1+Math.floor(data.found/10);
+document.getElementById('profileLevel').textContent=data.level;
+}
+function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2300);}
+function spend(n){if(data.balance<n){toast('Недостаточно 💎');return false;}data.balance-=n;save();return true;}
+function earn(n){data.balance+=n;save();toast('+'+n+' 💎');}
+function nav(id,btn){showTab(id);document.querySelectorAll('footer button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');}
+function showTab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+/* Подводные пузырьки и рыбки */
+for(let i=0;i<24;i++){let b=document.createElement('i');b.className='bubble';let s=5+Math.random()*17;b.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${8+Math.random()*15}s;animation-delay:${-Math.random()*15}s`;document.getElementById('ocean').appendChild(b);}
+['🐠','🐟','🪼','🐬'].forEach((f,i)=>{let el=document.createElement('div');el.className='fish';el.textContent=f;el.style.top=(15+i*19)+'%';el.style.animationDelay=(-i*5)+'s';document.getElementById('ocean').appendChild(el);});
+function sparkle(){for(let i=0;i<18;i++){let s=document.createElement('div');s.className='spark';s.textContent=['✨','💎','🌟'][i%3];s.style.left=(35+Math.random()*30)+'%';s.style.top=(45+Math.random()*20)+'%';s.style.setProperty('--x',(Math.random()*220-110)+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),850);}}
+
+/* СЛОТЫ — настоящая анимация полос */
+const symbols=['💎','🐚','🪸','🐠','👑','🔱','⭐'];
+let spinning=false;
+function makeStrip(el,finalIndex){
+let seq=Array.from({length:24},()=>symbols[Math.floor(Math.random()*symbols.length)]);
+seq.push(symbols[finalIndex]);
+el.innerHTML=seq.map(s=>`<div class="symbol">${s}</div>`).join('');
+el.style.transition='none';el.style.transform='translateY(0px)';
+return seq.length-1;
+}
+function spinSlots(){
+if(spinning)return;
+if(!spend(100))return;
+spinning=true;document.getElementById('spinBtn').disabled=true;
+document.getElementById('slotResult').textContent='Барабаны вращаются...';
+let results=Array.from({length:3},()=>Math.floor(Math.random()*symbols.length));
+let strips=results.map((r,i)=>makeStrip(document.getElementById('reel'+i),r));
+strips.forEach((index,i)=>{
+let el=document.getElementById('reel'+i);
+setTimeout(()=>{
+el.style.transition='transform '+(2.2+i*.65)+'s cubic-bezier(.12,.75,.18,1)';
+el.style.transform=`translateY(-${index*94}px)`;
+},80+i*550);
+});
+setTimeout(()=>{
+let a=results.map(i=>symbols[i]);let counts={};a.forEach(s=>counts[s]=(counts[s]||0)+1);
+let best=Math.max(...Object.values(counts));let prize=best===3?500:best===2?150:0;
+if(prize){data.balance+=prize;sparkle();document.getElementById('slotResult').textContent='🎉 '+a.join('  ')+' — ВЫИГРЫШ '+prize+' 💎';}
+else document.getElementById('slotResult').textContent=a.join('  ')+' — Попробуй ещё раз!';
+data.spins++;save();spinning=false;document.getElementById('spinBtn').disabled=false;
+},4400);
+}
+makeStrip(document.getElementById('reel0'),0);makeStrip(document.getElementById('reel1'),1);makeStrip(document.getElementById('reel2'),2);
+
+/* MINES */
+let mineActive=false,mineFound=0,mineTraps=[],mineOpened=[];
+function drawMines(){
+let g=document.getElementById('mineGrid');g.innerHTML='';
+for(let i=0;i<25;i++){
+let b=document.createElement('button');b.className='mine-cell';b.textContent=mineOpened.includes(i)?(mineTraps.includes(i)?'💥':'💎'):'❔';
+if(mineOpened.includes(i))b.classList.add(mineTraps.includes(i)?'boom':'open');
+b.onclick=()=>openMine(i);g.appendChild(b);
+}
+document.getElementById('mineInfo').textContent='Найдено: '+mineFound+' · Награда: '+mineFound*25+' 💎';
+document.getElementById('mineCollect').disabled=mineFound===0;
+}
+function startMines(){
+if(mineActive)return;if(!spend(100))return;
+mineActive=true;mineFound=0;mineOpened=[];
+mineTraps=[];while(mineTraps.length<5){let n=Math.floor(Math.random()*25);if(!mineTraps.includes(n))mineTraps.push(n);}
+document.getElementById('mineStart').disabled=true;
+document.getElementById('mineTalk').textContent='«Осторожно! Я чувствую магические ловушки...»';
+drawMines();
+}
+function openMine(i){
+if(!mineActive||mineOpened.includes(i))return;
+mineOpened.push(i);
+if(mineTraps.includes(i)){
+mineActive=false;document.getElementById('mineTalk').textContent='«БУМ! Ловушка! Забирай найденные кристаллы, пока не поздно!»';
+sparkle();document.getElementById('mineStart').disabled=false;
+}else{mineFound++;document.getElementById('mineTalk').textContent='«Отлично! Ещё один сияющий кристалл!»';}
+drawMines();
+}
+function collectMines(){
+if(!mineFound)return;
+let prize=mineFound*25;data.found+=mineFound;data.balance+=prize;mineFound=0;mineActive=false;mineOpened=[];document.getElementById('mineStart').disabled=false;drawMines();save();sparkle();toast('Сокровища забраны: +'+prize+' 💎');
+}
+drawMines();
+
+/* КОЛЕСО */
+let wheelBusy=false;
+const wheelPrizes=[50,100,200,500,1000,50,100,200];
+function spinWheel(){
+if(wheelBusy)return;
+if(data.wheel===today()){toast('Колесо уже использовано сегодня');return;}
+wheelBusy=true;let btn=document.getElementById('wheelBtn');btn.disabled=true;
+let disk=document.getElementById('wheelDisk');disk.classList.remove('spinning');void disk.offsetWidth;disk.classList.add('spinning');
+let prize=wheelPrizes[Math.floor(Math.random()*wheelPrizes.length)];
+setTimeout(()=>{data.wheel=today();data.balance+=prize;save();document.getElementById('wheelInfo').textContent='Посейдон дарит тебе '+prize+' 💎!';sparkle();wheelBusy=false;btn.disabled=true;btn.textContent='ВОЗВРАЩАЙСЯ ЗАВТРА';},3600);
+}
+function refreshWheel(){let used=data.wheel===today();document.getElementById('wheelBtn').disabled=used;document.getElementById('wheelBtn').textContent=used?'ВОЗВРАЩАЙСЯ ЗАВТРА':'ВРАЩАТЬ КОЛЕСО';}
+refreshWheel();
+
+/* СУНДУКИ */
+let chestBusy=false;
+function openTreasure(){
+if(chestBusy)return;if(!spend(50))return;chestBusy=true;
+let btn=document.getElementById('treasureBtn');btn.disabled=true;
+let chest=document.getElementById('treasureChest');chest.textContent='🧰';document.getElementById('treasureResult').textContent='Краб открывает древний сундук...';
+setTimeout(()=>{
+chest.textContent='💰';let prize=[0,25,50,75,100,200,300][Math.floor(Math.random()*7)];
+data.balance+=prize;data.chests++;save();
+document.getElementById('treasureResult').textContent=prize?'Ты нашёл '+prize+' 💎!':'В этот раз сундук оказался пустым...';
+if(prize)sparkle();chestBusy=false;btn.disabled=false;
+},1200);
+}
+
+/* ЗАДАНИЯ */
+const quests=[
+{id:'first',name:'Первый шаг',desc:'Посети Атлантиду',reward:100},
+{id:'spin',name:'Магия барабанов',desc:'Сделай 1 вращение слотов',reward:150},
+{id:'chest',name:'Охотник за сокровищами',desc:'Открой 1 сундук',reward:200},
+{id:'crystal',name:'Кристальный след',desc:'Найди 3 кристалла в Mines',reward:250}
+];
+function questDone(q){
+return q.id==='first'||(q.id==='spin'&&data.spins>=1)||(q.id==='chest'&&data.chests>=1)||(q.id==='crystal'&&data.found>=3);
+}
+function drawQuests(){
+let el=document.getElementById('questList');el.innerHTML='';
+quests.forEach(q=>{
+let done=data.quests.includes(q.id),ready=questDone(q);
+let div=document.createElement('div');div.className='quest';
+let info=document.createElement('div');info.innerHTML='<b>'+q.name+'</b><br><span style="color:#a9dce8">'+q.desc+'</span><br><b style="color:#ffdc81">+'+q.reward+' 💎</b>';
+let btn=document.createElement('button');btn.textContent=done?'✓ Получено':ready?'Забрать':'В процессе';btn.disabled=done||!ready;
+btn.onclick=()=>{if(done||!questDone(q))return;data.quests.push(q.id);data.balance+=q.reward;save();drawQuests();sparkle();};
+div.append(info,btn);el.appendChild(div);
+});
+}
+drawQuests();
+function dailyBonus(){
+if(data.daily===today()){toast('Ежедневный бонус уже получен');return;}
+data.daily=today();data.balance+=500;save();toast('Ежедневный бонус +500 💎');sparkle();
+}
+updateUI();drawQuests();
+</script>
+</body>
+</html>
